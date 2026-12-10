@@ -224,6 +224,7 @@ pub enum HostCommand {
     StopFinding(TabId),
     ToggleDevTools(TabId),
     ShowDevToolsPanel(TabId, DevToolsPanel),
+    DevToolsTool(TabId, DevToolsTool),
     EnterPip(TabId),
     ToggleMediaPip(TabId),
     Media(TabId, crate::media::session::MediaAction),
@@ -569,6 +570,10 @@ pub trait UiHost: Send + Sync + 'static {
     fn favicon_inker(&self, url: &str) -> Option<crate::primitives::favicon::FaviconInker> {
         let _ = url;
         None
+    }
+
+    fn plugin_site_controls(&self) -> Vec<Arc<crate::plugins::page_bars::PluginSiteControls>> {
+        Vec::new()
     }
 
     fn run_app_command(&self, window_id: WindowId, command: &str) {
@@ -1689,6 +1694,13 @@ pub struct OfficialPlugin {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum DevToolsPanel {
     Console,
+    Inspect,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum DevToolsTool {
+    Console,
+    Network,
     Inspect,
 }
 

@@ -314,6 +314,7 @@ pub(crate) struct EngineTabState {
     pub applied: Option<Applied>,
     pub pending_restore: Option<u64>,
     pub devtools_open: bool,
+    pub devtools_tool: Option<ardia_ui::DevToolsTool>,
     pub new_tab: bool,
     pub theme_stale: bool,
 }
@@ -4925,6 +4926,11 @@ impl UiHost for AppCoordinator {
                     log::debug!("DevTools didn't open its panel: {problem}");
                 }
             }
+            HostCommand::DevToolsTool(tab, tool) => {
+                if let Err(problem) = self.run_devtools_tool(&tab, tool) {
+                    log::debug!("DevTools didn't follow its page bar button: {problem}");
+                }
+            }
             HostCommand::EnterPip(tab) => self.enter_pip(tab),
             HostCommand::ToggleMediaPip(tab) => self.toggle_pip_for(tab),
             HostCommand::Media(tab, action) => self.run_media_action(tab, action),
@@ -5094,6 +5100,10 @@ impl UiHost for AppCoordinator {
 
     fn replace_note(&self, tab: &TabId) -> Option<ardia_ui::host::ReplaceNote> {
         self.replace_note_of(tab)
+    }
+
+    fn plugin_site_controls(&self) -> Vec<Arc<ardia_ui::plugins::page_bars::PluginSiteControls>> {
+        self.plugin_ui.site_controls().all()
     }
 
     fn run_app_command(&self, window: WindowId, command: &str) {

@@ -81,6 +81,7 @@ pub enum Msg {
         step: i32,
     },
     DevTools(TabId, Option<crate::host::DevToolsPanel>),
+    DevToolsTool(TabId, crate::host::DevToolsTool),
     Pip(TabId),
     ExitPip(TabId),
     EditPinnedUrl(TabId),
@@ -307,6 +308,7 @@ impl Msg {
             Msg::DevTools(tab, Some(panel)) => {
                 host.send(HostCommand::ShowDevToolsPanel(tab, panel))
             }
+            Msg::DevToolsTool(tab, tool) => host.send(HostCommand::DevToolsTool(tab, tool)),
             Msg::Pip(tab) => host.send(HostCommand::ToggleMediaPip(tab)),
             Msg::ExitPip(tab) => {
                 if host.media_pip_open(&tab) {
