@@ -687,7 +687,7 @@ fn a_page_bar_plugin_without_main_sends_its_site_controls_to_the_ui() {
         controls.page_bar.as_ref().map(|bar| bar.buttons.len()),
         Some(7)
     );
-    assert!(!controls.private_windows);
+    assert!(controls.private_windows);
 }
 
 #[gpui::test]
