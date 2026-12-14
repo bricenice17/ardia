@@ -62,6 +62,8 @@ source_set("host") {
   sources = [
     "ac_desktop_engine_api.cc",
     "ac_desktop_engine_api.h",
+    "ac_desktop_extension_view.cc",
+    "ac_desktop_extension_view.h",
     "ac_desktop_host_core.cc",
     "ac_desktop_host_core.h",
     "ac_desktop_profile_ops.cc",
@@ -89,6 +91,7 @@ source_set("host") {
     "//chrome/browser/ui:recently_audible_helper",
     "//chrome/browser/ui/browser_window",
     "//chrome/browser/ui/browser_window:create_browser_window",
+    "//chrome/browser/ui/extensions:extension_popup_types",
     "//chrome/browser/ui/tabs:tab_strip",
     "//chrome/common",
     "//components/blocked_content",
@@ -96,6 +99,7 @@ source_set("host") {
     "//components/favicon/content",
     "//components/favicon/core",
     "//components/find_in_page",
+    "//components/input",
     "//components/performance_manager",
     "//components/sessions",
     "//components/tabs:public",
@@ -114,6 +118,8 @@ source_set("host") {
     "//ui/base/mojom:ui_base_types",
     "//ui/events",
     "//ui/gfx",
+    "//ui/views",
+    "//ui/views/controls/webview",
     "//url",
   ]
 }
