@@ -247,7 +247,7 @@ fn action_icon(action: BarAction) -> (DevIcon, f32) {
     }
 }
 
-fn action_tip(c: &Chrome, action: BarAction) -> SharedString {
+pub(super) fn action_label(c: &Chrome, action: BarAction) -> (&'static str, Option<String>) {
     let (title, hint) = match action {
         BarAction::SiteControls => ("Site Controls", None),
         BarAction::Address => ("Edit Address", None),
@@ -258,10 +258,15 @@ fn action_tip(c: &Chrome, action: BarAction) -> SharedString {
         BarAction::Extensions => ("Extensions", None),
         BarAction::Split => ("Split View Options", None),
     };
-    crate::content::find_bar::with_shortcut(
+    (
         title,
         hint.and_then(|id| crate::keybindings::hint(c.state, id)),
     )
+}
+
+fn action_tip(c: &Chrome, action: BarAction) -> SharedString {
+    let (title, shortcut) = action_label(c, action);
+    crate::content::find_bar::with_shortcut(title, shortcut)
 }
 
 fn action_count(action: BarAction) -> &'static str {
@@ -342,7 +347,7 @@ pub fn split_at_address(buttons: &[BarButton]) -> (Vec<BarButton>, bool, Vec<Bar
     }
 }
 
-fn tool_actions(buttons: &[BarButton]) -> impl Iterator<Item = BarAction> + '_ {
+pub(super) fn tool_actions(buttons: &[BarButton]) -> impl Iterator<Item = BarAction> + '_ {
     buttons.iter().filter_map(|button| match button {
         BarButton::Action(action) if action.is_tool() => Some(*action),
         _ => None,

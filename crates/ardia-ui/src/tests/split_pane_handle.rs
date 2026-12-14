@@ -464,6 +464,93 @@ fn a_click_over_disabled_forward_keeps_all_three_panes(cx: &mut TestAppContext) 
 }
 
 #[gpui::test]
+fn pane_overflow_dispatches_only_declared_page_bar_tools(cx: &mut TestAppContext) {
+    use crate::host::DevToolsTool;
+    use crate::plugins::page_bars::{self, BarButton, PageBar, PluginSiteControls};
+
+    let (_scene, b, tabs) = three_panes(cx, false);
+    let tab = &tabs[1];
+    setting(
+        &b,
+        cx,
+        page_bars::SETTING,
+        serde_json::json!({"dev/on": ["birch.test"]}),
+    );
+    b.host.hold_menus();
+    for (width, compact, buttons, expected) in [
+        (
+            500.,
+            false,
+            "address network | console",
+            vec![
+                ("network", DevToolsTool::Network),
+                ("console", DevToolsTool::Console),
+            ],
+        ),
+        (
+            400.,
+            true,
+            "inspect | copyLink",
+            vec![("inspect", DevToolsTool::Inspect)],
+        ),
+    ] {
+        b.host.set_plugin_site_controls(vec![PluginSiteControls {
+            plugin: "dev".into(),
+            switches: vec![],
+            page_bar: Some(PageBar {
+                switch: "on".into(),
+                buttons: buttons
+                    .split_whitespace()
+                    .map(|name| BarButton::parse(name).unwrap())
+                    .collect(),
+            }),
+            private_windows: false,
+        }]);
+        setting(&b, cx, "compactToolbar", compact);
+        resize(&b, cx, width, 600.);
+        for &(key, tool) in &expected {
+            select_pane(&b, cx, &tabs[0]);
+            b.host.take_calls();
+            b.click(cx, selector("toolbar-pane-split", tab));
+            let calls = b.host.calls();
+            let items = calls
+                .iter()
+                .find_map(|call| match call {
+                    HostCall::ShowMenu(items) => Some(items),
+                    _ => None,
+                })
+                .expect("pane overflow menu");
+            let keys: Vec<_> = items
+                .iter()
+                .map(|item| item.id.as_str())
+                .filter(|key| {
+                    matches!(
+                        *key,
+                        "console"
+                            | "network"
+                            | "inspect"
+                            | "javaScriptConsole"
+                            | "devTools"
+                            | "inspectElements"
+                    )
+                })
+                .collect();
+            assert_eq!(
+                keys,
+                expected.iter().map(|(key, _)| *key).collect::<Vec<_>>()
+            );
+            pick_native(&b, cx, key);
+            assert_eq!(&b.active(), tab);
+            assert!(
+                b.host
+                    .calls()
+                    .contains(&HostCall::DevToolsTool(tab.clone(), tool))
+            );
+        }
+    }
+}
+
+#[gpui::test]
 fn reload_on_a_blank_pane_stays_disabled_in_the_menu(cx: &mut TestAppContext) {
     let (_scene, b, tabs) = three_panes(cx, false);
     update_page(&b, cx, &tabs[1], |page| page.url = Some(String::new()));

@@ -213,8 +213,8 @@ impl PaneMenu {
 }
 
 pub fn pane_toolbar_menu(c: &crate::window::chrome::Chrome, menu: &PaneMenu) -> Vec<MenuEntry> {
-    use super::nav_buttons;
     use super::toolbar::{BLOCKED_POPUPS, tabs_toggle_icon};
+    use super::{developer_bar, nav_buttons};
     use ardia_state::Action::ActivateTab;
     use ardia_state::windows::Popover::{BlockedPopups, SiteControls};
     let id = &menu.tab;
@@ -254,9 +254,6 @@ pub fn pane_toolbar_menu(c: &crate::window::chrome::Chrome, menu: &PaneMenu) -> 
         (buttons.page, primary),
         (buttons.split, Command::OpenSplitPane),
         (buttons.reader, Command::ToggleReader),
-        (menu.tools, Command::JavaScriptConsole),
-        (menu.tools, Command::DevTools),
-        (menu.tools, Command::InspectElements),
     ] {
         if hidden {
             let key = command.id();
@@ -265,6 +262,16 @@ pub fn pane_toolbar_menu(c: &crate::window::chrome::Chrome, menu: &PaneMenu) -> 
                 entry = entry.msg(Msg::Store(ActivateTab { tab: id.clone() }));
             }
             page.push(entry.msg(Msg::FocusPanePage).msg(Msg::command(key)).entry());
+        }
+    }
+    if menu.tools
+        && let Some(buttons) = developer_bar::page_bar_buttons(c.host.as_ref(), c.state, tab)
+    {
+        for action in developer_bar::tool_actions(&buttons) {
+            let (title, shortcut) = developer_bar::action_label(c, action);
+            let mut entry = MenuItem::new(action.name(), title).shortcut(shortcut);
+            entry.msgs = developer_bar::action_msgs(c, tab, action);
+            page.push(entry.entry());
         }
     }
     if buttons.zoom {

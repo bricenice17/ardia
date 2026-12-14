@@ -1982,6 +1982,7 @@ fn pane_bar(c: &Chrome, pane: PaneBar, feed: &ToolbarFeed) -> AnyElement {
     }
     if let Some(shown) = tab.filter(|_| pane.in_split && width > 0.0) {
         if folded {
+            overflow.tools |= !show_field;
             let capture = if plan.field_width < badges.field_min(row) + row.field_button {
                 c.host.media_access(&shown.id)
             } else {
